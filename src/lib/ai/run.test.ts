@@ -6,10 +6,11 @@ import { AiProviderError } from "./gemini";
 const SECRET = "AQ.SuperSecretKeyValue1234567890";
 const cfg = { configured: true, missing: [] as string[], apiKey: SECRET, provider: "gemini", textModel: "text-model", visionModel: "vision-model", baseUrl: "https://example.test/v1beta", dailyLimit: 40, visionDailyLimit: 10 };
 
-const state = vi.hoisted(() => ({ cfg: null as unknown, generate: vi.fn(), assertLimits: vi.fn(), record: vi.fn() }));
+const state = vi.hoisted(() => ({ cfg: null as unknown, generate: vi.fn(), hermesGen: vi.fn(), assertLimits: vi.fn(), record: vi.fn() }));
 vi.mock("@/lib/ai/config", () => ({ getAiConfig: () => state.cfg }));
 vi.mock("@/lib/ai/usage", () => ({ assertWithinLimits: state.assertLimits, recordUsage: state.record }));
 vi.mock("@/lib/ai/gemini", async (orig) => ({ ...(await orig<typeof import("./gemini")>()), geminiGenerate: state.generate }));
+vi.mock("@/lib/ai/hermes", async (orig) => ({ ...(await orig<typeof import("./hermes")>()), hermesGenerate: state.hermesGen }));
 
 import { runAi, toAppError } from "./run";
 
@@ -20,11 +21,21 @@ const reply = (text: string, i = 100, o = 20) => ({ text, inputTokens: i, output
 beforeEach(() => {
   state.cfg = { ...cfg };
   state.generate.mockReset();
+  state.hermesGen.mockReset();
   state.assertLimits.mockReset().mockResolvedValue(undefined);
   state.record.mockReset().mockResolvedValue(undefined);
 });
 
 describe("runAi", () => {
+  it("dispatches to Hermes Agent when provider is hermes", async () => {
+    state.cfg = { ...cfg, provider: "hermes", baseUrl: "http://127.0.0.1:8642/p/fitness", textModel: "fitness", timeoutMs: 25000 };
+    state.hermesGen.mockResolvedValue(reply('{"answer":"Halo dari Hermes"}'));
+    const r = await runAi({ ...base, validate });
+    expect(r).toEqual({ data: { answer: "Halo dari Hermes" }, model: "fitness" });
+    expect(state.hermesGen).toHaveBeenCalledWith(expect.objectContaining({ apiKey: SECRET, model: "fitness", userId: "u1", feature: "coach" }));
+    expect(state.generate).not.toHaveBeenCalled();
+  });
+
   it("returns validated data and records the token usage", async () => {
     state.generate.mockResolvedValue(reply('{"answer":"Hello"}'));
     const r = await runAi({ ...base, validate });

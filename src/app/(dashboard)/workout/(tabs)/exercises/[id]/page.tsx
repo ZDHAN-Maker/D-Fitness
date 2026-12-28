@@ -44,11 +44,14 @@ export default async function ExerciseDetailPage({ params }: { params: Promise<{
 
       <ExerciseVisual
         name={exercise.name}
+        sourceId={exercise.source_id}
         primaryMuscle={exercise.primary_muscle}
+        secondaryMuscles={exercise.secondary_muscles}
         equipment={exercise.equipment}
         movementType={exercise.movement_type}
         imageUrl={exercise.image_url}
         size="xl"
+        animated
       />
 
       <Card>

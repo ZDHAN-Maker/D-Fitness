@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { normalizeMuscle, resolveExerciseMuscles, resolveStudioArchetype } from "./exercise-visual";
+import { EXERCISE_SPRITE_SLUGS, resolveExerciseSprite } from "@/lib/workout/exercise-sprites";
 
 describe("normalizeMuscle", () => {
   it("normalizes muscle strings correctly", () => {
@@ -99,5 +100,47 @@ describe("resolveStudioArchetype", () => {
     expect(resolveStudioArchetype("Cable Rope Crunch", "abs", "cable", "core")).toBe("plank");
     expect(resolveStudioArchetype("Cable Woodchoppers", "obliques", "cable", "core")).toBe("plank");
     expect(resolveStudioArchetype("Treadmill Running", "cardio", "machine", "cardio")).toBe("cardio");
+  });
+});
+
+describe("resolveExerciseSprite", () => {
+  it("contains all 120 seed exercise sprites", () => {
+    expect(EXERCISE_SPRITE_SLUGS.length).toBe(120);
+  });
+
+  it("resolves direct seed source_id slugs", () => {
+    expect(resolveExerciseSprite("Seated Cable Row", "seed:seated-cable-row")).toEqual({
+      url: "/exercises/seated-cable-row.webp",
+      slug: "seated-cable-row",
+      isSpriteSheet: true,
+    });
+  });
+
+  it("resolves display-name slugs that differ from DB source_id slugs", () => {
+    expect(resolveExerciseSprite("Skull Crusher (EZ Bar)")?.slug).toBe("skull-crusher");
+    expect(resolveExerciseSprite("Chair / Bench Dips")?.slug).toBe("chair-dips");
+    expect(resolveExerciseSprite("Close-Grip Barbell Bench Press")?.slug).toBe("close-grip-bench-press");
+    expect(resolveExerciseSprite("Overhead Dumbbell Triceps Extension")?.slug).toBe("overhead-dumbbell-tricep-ext");
+    expect(resolveExerciseSprite("Trap Bar / Hex Bar Deadlift")?.slug).toBe("trap-bar-deadlift");
+    expect(resolveExerciseSprite("Back Extension (Hyperextension)")?.slug).toBe("back-extension");
+    expect(resolveExerciseSprite("Cable Woodchoppers (High to Low)")?.slug).toBe("cable-woodchopper-high-low");
+  });
+
+  it("resolves common alternate exercise names via aliases", () => {
+    expect(resolveExerciseSprite("Barbell Bench Press")?.slug).toBe("bench-press");
+    expect(resolveExerciseSprite("Forearm Plank")?.slug).toBe("plank");
+    expect(resolveExerciseSprite("Dumbbell Bicep Curl")?.slug).toBe("dumbbell-curl");
+  });
+
+  it("prefers explicit custom imageUrl over sprite sheet", () => {
+    expect(resolveExerciseSprite("Bench Press", "seed:bench-press", "https://example.com/custom.png")).toEqual({
+      url: "https://example.com/custom.png",
+      slug: null,
+      isSpriteSheet: false,
+    });
+  });
+
+  it("returns null for unknown custom exercises so component falls back cleanly", () => {
+    expect(resolveExerciseSprite("My Custom Bulgarian Ninja Squat")).toBeNull();
   });
 });

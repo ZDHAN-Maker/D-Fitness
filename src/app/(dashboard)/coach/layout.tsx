@@ -12,7 +12,15 @@ export default async function CoachLayout({ children }: { children: React.ReactN
         <h1 className="text-3xl font-bold md:text-4xl">Smart Fitness &amp; Coach</h1>
         <CoachTabs />
       </header>
-      <AiBanner configured={cfg.configured} missing={cfg.missing} hasKey={Boolean(cfg.apiKey)} usage={usage} limits={{ daily: cfg.dailyLimit, vision: cfg.visionDailyLimit }} />
+      <AiBanner
+        configured={cfg.configured}
+        missing={cfg.missing}
+        hasKey={Boolean(cfg.apiKey)}
+        provider={cfg.provider}
+        model={cfg.textModel}
+        usage={usage}
+        limits={{ daily: cfg.dailyLimit, vision: cfg.visionDailyLimit }}
+      />
       {children}
       <AiDisclaimer />
     </div>

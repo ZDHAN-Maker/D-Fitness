@@ -54,7 +54,7 @@ export function SessionExerciseCard({ ex, previous, errors, onSave, onToggle, on
                 name={ex.exercise.name}
                 primaryMuscle={ex.exercise.primary_muscle}
                 equipment={ex.exercise.equipment}
-                size="sm"
+                size="md"
               />
               <span className="absolute inset-0 flex items-center justify-center rounded-md bg-black/40 opacity-0 transition-opacity group-hover:opacity-100">
                 <Play className="size-4 fill-white text-white drop-shadow-sm" />
