@@ -141,12 +141,23 @@ export async function geminiCheck(p: { apiKey: string; baseUrl: string; fetchImp
   }
 }
 
-/** Parse the model's JSON answer (tolerating ```json fences). Never trusted: callers validate it with Zod. */
+/** Parse the model's JSON answer (tolerating <think> tags and ```json fences). Never trusted: callers validate it with Zod. */
 export function parseModelJson(text: string): unknown {
-  const t = text.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
+  const withoutThink = text.replace(/<think>[\s\S]*?<\/think>/gi, "").trim();
+  const t = withoutThink.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "").trim();
   try {
     return JSON.parse(t);
   } catch {
+    // Fallback for local models (e.g. Qwen 3.5 via Hermes) that wrap a JSON object in brief text
+    const start = t.indexOf("{");
+    const end = t.lastIndexOf("}");
+    if (start !== -1 && end > start) {
+      try {
+        return JSON.parse(t.slice(start, end + 1));
+      } catch {
+        /* fall through */
+      }
+    }
     throw new AiProviderError("invalid_output", "The model did not return valid JSON.");
   }
 }

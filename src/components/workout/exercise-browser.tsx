@@ -119,7 +119,9 @@ export function ExerciseBrowser({ facets, categories, onSelect, initialQuery = "
             <>
               <ExerciseVisual
                 name={e.name}
+                sourceId={e.source_id}
                 primaryMuscle={e.primary_muscle}
+                secondaryMuscles={e.secondary_muscles}
                 equipment={e.equipment}
                 movementType={e.movement_type}
                 imageUrl={e.image_url}
